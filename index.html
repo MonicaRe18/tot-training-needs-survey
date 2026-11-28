@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111d">
+<title>رحلة الجاهزية · استبيان تحديد الاحتياجات التدريبية</title>
+<style>
+:root{
+  --ink:#070f1a; --ink2:#0b1727; --panel:rgba(14,27,44,.74); --panel2:rgba(18,34,54,.9);
+  --line:rgba(140,175,210,.16); --line2:rgba(140,175,210,.28);
+  --gold:#E3B45F; --gold2:#F6D79A; --cyan:#5FD0C8; --steel:#7FB0D8;
+  --text:#E9F0F7; --muted:#93A6BC; --dim:#6C8098;
+  --ok:#5FD0A0; --warn:#E9A05C; --bad:#E8746A;
+  --r:22px; --r-sm:14px;
+  --sh:0 24px 60px -28px rgba(0,0,0,.85), 0 2px 0 rgba(255,255,255,.04) inset;
+  --font:"Segoe UI","Noto Kufi Arabic","Dubai","Tahoma",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:var(--font); color:var(--text); background:var(--ink);
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(900px 600px at 82% -8%, rgba(95,208,200,.14), transparent 60%),
+    radial-gradient(800px 520px at 12% 108%, rgba(227,180,95,.13), transparent 62%),
+    radial-gradient(600px 400px at 50% 50%, rgba(127,176,216,.07), transparent 70%),
+    linear-gradient(180deg,#08121f,#050a12 70%);
+}
+#bg{position:fixed; inset:0; width:100%; height:100%; z-index:0; opacity:.55; pointer-events:none}
+.app{
+  position:relative; z-index:1; height:100%; display:flex; flex-direction:column;
+  padding:max(14px,env(safe-area-inset-top)) clamp(12px,3vw,28px) max(12px,env(safe-area-inset-bottom));
+  max-width:880px; margin:0 auto; gap:12px;
+}
+/* ---------- top bar ---------- */
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 4px}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.brand .chip{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(160deg,rgba(227,180,95,.22),rgba(95,208,200,.12));
+  border:1px solid rgba(227,180,95,.4); box-shadow:0 0 22px -6px rgba(227,180,95,.5) inset;
+}
+.brand .chip svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.6}
+.brand .txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand .l1{font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:600;white-space:nowrap}
+.brand .l2{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stepmeta{font-size:12px;color:var(--muted);white-space:nowrap;letter-spacing:.02em}
+.stepmeta b{color:var(--text)}
+/* ---------- progress ---------- */
+.progress{display:flex;align-items:center;gap:10px;padding:0 4px}
+.track{position:relative;flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.track .fill{
+  position:absolute;inset-inline-start:0;top:0;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--gold));
+  box-shadow:0 0 14px rgba(227,180,95,.45); transition:width .55s cubic-bezier(.2,.8,.2,1);
+}
+.pct{font-size:11px;color:var(--dim);min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+/* ---------- stage ---------- */
+.stage{position:relative; flex:1; min-height:0; display:flex}
+.stage::after{content:"";position:absolute;inset-inline:0;bottom:0;height:26px;background:linear-gradient(to top,rgba(6,12,20,.85),transparent);pointer-events:none;border-radius:0 0 14px 14px}
+.screen{
+  position:absolute; inset:0; display:flex; flex-direction:column; gap:14px;
+  overflow-y:auto; overscroll-behavior:contain; padding:2px 2px 6px;
+  animation:enter .45s cubic-bezier(.2,.8,.2,1) both;
+}
+.screen.leaving{animation:leave .28s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes leave{to{opacity:0;transform:translateY(-10px) scale(.99)}}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
+  box-shadow:var(--sh); padding:clamp(16px,3.4vw,26px); backdrop-filter:blur(14px);
+}
+h1{font-size:clamp(22px,4.6vw,32px);line-height:1.35;margin:0 0 8px;font-weight:800;letter-spacing:-.01em;text-align:right}
+h2{font-size:clamp(18px,3.4vw,23px);line-height:1.4;margin:0 0 6px;font-weight:800;text-align:right}
+h3{font-size:15px;margin:0 0 4px;font-weight:700;text-align:right}
+p{margin:0;color:var(--muted);line-height:1.75;font-size:14.5px}
+.scalelegend{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--dim);margin-top:10px}
+.scalelegend b{color:#B7C7D8;font-weight:600}
+.lead{color:#C6D4E3}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin-bottom:10px}
+.grad{background:linear-gradient(100deg,var(--gold2),var(--gold) 45%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* intro */
+.hero{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12px;color:#CBD8E6;border:1px solid var(--line2);border-radius:99px;padding:6px 12px;background:rgba(255,255,255,.03)}
+.meta-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}
+.meta{display:flex;flex-direction:column;gap:2px}
+.meta b{font-size:15px;color:var(--text)}
+.meta span{font-size:11.5px;color:var(--dim)}
+.byline{width:100%;font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:10px}
+/* question block */
+.q{border:1px solid var(--line);border-radius:var(--r-sm);padding:14px;background:rgba(255,255,255,.025)}
+.q + .q{margin-top:10px}
+.qhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.qnum{
+  flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800;
+  color:#12202f;background:linear-gradient(160deg,var(--gold2),var(--gold));box-shadow:0 4px 14px -6px rgba(227,180,95,.8)
+}
+.qtxt{font-size:14.5px;line-height:1.6;color:#DDE8F3;font-weight:600}
+.qhint{font-size:12px;color:var(--dim);margin-top:3px;font-weight:400}
+/* skill rows */
+.skill{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.022);transition:border-color .3s,background .3s}
+.skill.done{border-color:rgba(95,208,160,.35);background:rgba(95,208,160,.05)}
+.skill .name{font-size:14px;font-weight:600;color:#E4EDF6;line-height:1.5;margin-bottom:10px;display:flex;gap:8px}
+.skill .idx{color:var(--dim);font-size:11.5px;font-variant-numeric:tabular-nums;padding-top:3px}
+.scale{display:flex;align-items:center;gap:8px;margin-top:8px}
+.scale .lab{flex:0 0 auto;width:66px;font-size:12px;font-weight:600;color:#B7C7D8;line-height:1.2}
+.scale .lab i{display:block;color:var(--dim);font-style:normal;font-size:10.5px}
+.dots{display:flex;gap:6px;flex:1;direction:rtl}
+.dot{
+  flex:1; min-width:0; height:36px; border-radius:11px; border:1px solid var(--line2);
+  background:rgba(255,255,255,.03); color:#B9C9DA; font-size:13px; font-weight:700; font-family:inherit;
+  cursor:pointer; transition:transform .16s cubic-bezier(.2,1.4,.4,1),background .2s,border-color .2s,color .2s;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.dot:hover{border-color:rgba(227,180,95,.5);color:#fff}
+.dot:active{transform:scale(.9)}
+.dot.on{
+  background:linear-gradient(160deg,var(--gold2),var(--gold)); border-color:transparent; color:#132132;
+  box-shadow:0 6px 18px -8px rgba(227,180,95,.9), 0 0 0 3px rgba(227,180,95,.14); transform:translateY(-1px)
+}
+.dot.on.conf{background:linear-gradient(160deg,#9BE6DF,var(--cyan));box-shadow:0 6px 18px -8px rgba(95,208,200,.9),0 0 0 3px rgba(95,208,200,.14)}
+/* chips (multi-select) */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipbtn{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:12px;font-size:13.5px;font-family:inherit;
+  border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#CBD9E7;cursor:pointer;
+  transition:transform .16s cubic-bezier(.2,1.4,.4,1),background .2s,border-color .2s,color .2s; -webkit-tap-highlight-color:transparent;
+}
+.chipbtn .tick{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--dim);display:grid;place-items:center;flex:0 0 auto;transition:.2s}
+.chipbtn .tick svg{width:10px;height:10px;stroke:#12202f;stroke-width:3;fill:none;opacity:0;transition:.2s}
+.chipbtn:hover{border-color:rgba(227,180,95,.5)}
+.chipbtn:active{transform:scale(.96)}
+.chipbtn.on{background:linear-gradient(160deg,rgba(227,180,95,.22),rgba(227,180,95,.1));border-color:rgba(227,180,95,.6);color:#F7E6C4}
+.chipbtn.on .tick{background:var(--gold);border-color:var(--gold)}
+.chipbtn.on .tick svg{opacity:1}
+/* text answer */
+.ta{
+  width:100%;min-height:96px;resize:vertical;border-radius:14px;border:1px solid var(--line2);
+  background:rgba(8,17,28,.6);color:var(--text);font-family:inherit;font-size:14px;line-height:1.8;padding:12px 14px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.ta::placeholder{color:#6B7F96}
+.ta:focus{outline:none;border-color:rgba(227,180,95,.6);box-shadow:0 0 0 4px rgba(227,180,95,.1)}
+.count{font-size:11px;color:var(--dim);margin-top:6px;display:flex;justify-content:space-between}
+/* true/false */
+.tf{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.022)}
+.tf .stmt{flex:1;font-size:13.5px;line-height:1.6;color:#DCE7F2}
+.tf .opts{display:flex;gap:6px;flex:0 0 auto}
+.tfbtn{
+  min-width:58px;height:32px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);
+  color:#BCCBDA;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:.18s;
+}
+.tfbtn:active{transform:scale(.94)}
+.tfbtn.on{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#132132;border-color:transparent;box-shadow:0 6px 16px -8px rgba(227,180,95,.9)}
+/* dock */
+.dock{display:flex;align-items:center;gap:10px;padding:4px 2px 2px}
+.btn{
+  font-family:inherit;font-size:14.5px;font-weight:700;border-radius:14px;padding:13px 20px;cursor:pointer;
+  border:1px solid var(--line2);background:rgba(255,255,255,.04);color:#D5E2EF;transition:.2s; -webkit-tap-highlight-color:transparent;
+}
+.btn:hover{border-color:rgba(227,180,95,.5)}
+.btn:active{transform:scale(.98)}
+.btn.primary{
+  flex:1;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#D9A54A);color:#12202F;border-color:transparent;
+  box-shadow:0 14px 30px -16px rgba(227,180,95,.9), 0 1px 0 rgba(255,255,255,.35) inset;
+}
+.btn.primary:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent}
+.btn.wide{flex:1}
+.hint{font-size:11.5px;color:var(--dim);text-align:center;padding:0 6px 2px}
+/* result */
+.result-hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:132px;height:132px;flex:0 0 auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;flex-direction:column}
+.ring .val b{font-size:31px;font-weight:800;letter-spacing:-.02em}
+.ring .val span{font-size:11px;color:var(--muted)}
+.ring .val div{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;flex:1;min-width:170px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:9px 10px;background:rgba(255,255,255,.025)}
+.kpi span{font-size:11px;color:var(--dim);display:block;margin-bottom:3px}
+.kpi b{font-size:17px;font-weight:800}
+.radar-wrap{border:1px solid var(--line);border-radius:18px;padding:10px;background:radial-gradient(circle at 50% 40%,rgba(127,176,216,.08),transparent 70%)}
+canvas#radar{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+.gap{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.gap:last-child{border-bottom:none}
+.gap .n{flex:1;font-size:13.5px;color:#DDE7F2}
+.gap .d{font-size:12px;font-weight:800;color:var(--bad)}
+.gapbar{width:86px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;flex:0 0 auto}
+.gapbar i{display:block;height:100%;background:linear-gradient(90deg,var(--warn),var(--bad));border-radius:99px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7;border-inline-start:2px solid var(--gold);padding-inline-start:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.tf{flex-wrap:wrap}.tf .stmt{flex:1 1 100%}.tf .opts{width:100%;justify-content:flex-start;margin-top:8px}.tf .tfbtn{flex:1}}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.scale .lab{width:60px;font-size:11.5px}.dot{height:34px;font-size:13px}}
+@media print{
+  body{background:#fff;color:#111;overflow:visible}
+  body::before,#bg,.dock,.topbar,.progress{display:none}
+  .app{height:auto;padding:0;max-width:none}
+  .stage{display:block}
+  .screen{position:static;overflow:visible;animation:none}
+  .card{box-shadow:none;border-color:#ccc;background:#fff;color:#111}
+  h1,h2,.kpi b,.gap .n,.tf .stmt{color:#111}
+  p,.lead,.qtxt{color:#333}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html.static *{transition:none!important;animation:none!important}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.4"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5 5l2.2 2.2M19 19l-2.2-2.2M19 5l-2.2 2.2M5 19l2.2-2.2"/></svg>
+      </div>
+      <div class="txt">
+        <span class="l1">AI READINESS · TNA</span>
+        <span class="l2">رحلة الجاهزية</span>
+      </div>
+    </div>
+    <div class="stepmeta" id="stepMeta">تمهيد</div>
+  </div>
+  <div class="progress" aria-hidden="true">
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="pct" id="pct">0%</div>
+  </div>
+  <div class="stage" id="stage" aria-live="polite"></div>
+  <div class="hint" id="hint"></div>
+  <div class="dock">
+    <button class="btn ghost" id="back" type="button">السابق</button>
+    <button class="btn primary" id="next" type="button">ابدأ الرحلة</button>
+  </div>
+</div>
+<script>
+/* ============ data ============ */
+const SKILLS=[
+ {id:'understand',tiny:'القدرات',short:'فهم القدرات والحدود',full:'فهم ما تستطيع أدوات الذكاء الاصطناعي فعله وما لا تستطيع'},
+ {id:'prompt',tiny:'صياغة الطلب',short:'صياغة الطلب',full:'كتابة طلب واضح يحدد المهمة والسياق والقيود وشكل المخرج'},
+ {id:'summarize',tiny:'التلخيص',short:'التلخيص',full:'تلخيص مستند طويل أو محضر اجتماع في صفحة واحدة'},
+ {id:'extract',tiny:'المتطلبات',short:'استخراج المتطلبات',full:'استخراج المتطلبات والأسئلة الرئيسية من نص أو مقابلة'},
+ {id:'data',tiny:'البيانات',short:'قراءة البيانات',full:'قراءة البيانات الأولية وتحويلها إلى ملاحظات قابلة للاستخدام'},
+ {id:'verify',tiny:'المراجعة',short:'مراجعة المخرجات',full:'مراجعة مخرجات الأداة وكشف الأخطاء قبل التسليم'},
+ {id:'draft',tiny:'المسودات',short:'إعداد المسودات',full:'إعداد مسودة تقرير أو عرض تقديمي في وقت قصير'},
+ {id:'privacy',tiny:'الخصوصية',short:'حماية البيانات',full:'حماية بيانات العميل عند استخدام الأدوات'},
+ {id:'orchestrate',tiny:'تنسيق الأدوات',short:'تنسيق الأدوات',full:'تنسيق العمل بين أكثر من أداة في مهمة واحدة'}
+];
+const SCEN=[
+ {t:'تلخيص مستند طويل قبل اجتماع',q:'طُلب منك تلخيص مستند من ثلاثين صفحة في صفحة واحدة قبل اجتماع يبدأ بعد ساعة. اذكر الخطوات بالترتيب، وما ستطلبه من الأداة، وكيف تتأكد أن الملخص صالح للعرض.'},
+ {t:'التحقق من تحليل جاهز',q:'سلّمك زميل تحليلًا يعتمد على أرقام من مصادر متعددة للعميل اليوم. كيف تتأكد من صحته، وما تفعله إذا لم تستطع التأكد من أحد الأرقام؟'}
+];
+const FEARS=['تسريب بيانات العميل','خطأ يظهر أمام العميل','عدم فهم طريقة عمل الأداة','ضعف الثقة في النتائج','لا شيء يقلقني'];
+const OBST=['ضيق الوقت','عدم توفر الأدوات','عدم وضوح السياسة الداخلية','قلة التدريب العملي','أخرى'];
+const TF=[
+ {q:'إذا ذكرت الأداة رقمًا أو مصدرًا في مخرجها، فذلك يعني أنه صحيح وموثّق.',a:false,note:'ذكر المصدر لا يعني التحقق منه؛ المرجع هو المستند الأصلي.'},
+ {q:'تحديد السياق والقيود وشكل المخرج في الطلب يعطي نتيجة أدق من طلب قصير عام.',a:true,note:'الطلب المحدد يقلّل التخمين ويجعل المخرج قابلًا للاستخدام.'},
+ {q:'المخرج السليم لغويًا يُغني عن المراجعة البشرية قبل التسليم.',a:false,note:'سلامة اللغة لا تعني سلامة المعلومة؛ المراجعة مسؤولية من يسلّم.'},
+ {q:'قبل رفع مستند فيه بيانات عميل إلى أداة خارجية، يلزم التحقق من سياسة الجهة أولًا.',a:true,note:'بيانات العمل لها قواعد؛ التحقق قبل الرفع وليس بعده.'},
+ {q:'إذا لم تعرف الأداة الإجابة، فالأفضل أن تصوغها بأسلوب واثق بدل أن تقول إنها لا تعرف.',a:false,note:'الثقة في الصياغة ليست دليل صحة؛ الأفضل طلب محدد ثم تحقق.'}
+];
+const KEY='ai-readiness-v1';
+const state={skills:{},scen:['',''],fears:[],obst:[],tf:{},open:''};
+SKILLS.forEach(s=>state.skills[s.id]={cur:0,req:0,conf:0});
+
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),fill=$('#fill'),pct=$('#pct'),stepMeta=$('#stepMeta'),hint=$('#hint'),nextBtn=$('#next'),backBtn=$('#back');
+const el=(tag,cls,html)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(html!=null)n.innerHTML=html;return n;};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ar=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);Object.assign(state,o);}}catch(e){}}
+function pop(node){node.animate([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:220,easing:'cubic-bezier(.2,1.6,.4,1)'});}
+function buzz(ms){if(navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}}
+
+/* ============ steps ============ */
+const STEPS=[
+ {id:'intro',label:'تمهيد',build:introScreen,ok:()=>true,cta:'ابدأ الرحلة'},
+ {id:'skills1',label:'المهارات ١ / ٣',build:()=>skillsScreen(0,3),ok:()=>skillsOk(0,3)},
+ {id:'skills2',label:'المهارات ٢ / ٣',build:()=>skillsScreen(3,6),ok:()=>skillsOk(3,6)},
+ {id:'skills3',label:'المهارات ٣ / ٣',build:()=>skillsScreen(6,9),ok:()=>skillsOk(6,9)},
+ {id:'scen',label:'موقفان تطبيقيان',build:scenScreen,ok:()=>state.scen[0].trim().length>=12&&state.scen[1].trim().length>=12},
+ {id:'fears',label:'المخاوف والعوائق',build:fearsScreen,ok:()=>state.fears.length>0&&state.obst.length>0},
+ {id:'tf',label:'اختبار سريع',build:tfScreen,ok:()=>Object.keys(state.tf).length===TF.length},
+ {id:'open',label:'سؤال مفتوح',build:openScreen,ok:()=>true},
+ {id:'result',label:'بطاقة الجاهزية',build:resultScreen,ok:()=>true,cta:'أعد الرحلة'}
+];
+let cur=0,leaving=false;
+
+function skillsOk(a,b){return SKILLS.slice(a,b).every(s=>{const v=state.skills[s.id];return v.cur&&v.req&&v.conf;});}
+function answeredCount(){let n=0;for(let i=1;i<=7;i++){if(STEPS[i].ok())n++;}return n;}
+function updateChrome(){
+  const total=STEPS.length-1;
+  const p=cur>=STEPS.length-1?100:Math.round((Math.min(cur,STEPS.length-1)/total)*100);
+  fill.style.width=p+'%'; pct.textContent=ar(p)+'٪';
+  stepMeta.innerHTML=cur===0?'<b>تمهيد</b> · '+ar(4)+' دقائق':cur>=STEPS.length-1?'<b>النتيجة</b>':('<b>'+ar(cur)+'</b> / '+ar(total)+' · '+STEPS[cur].label);
+  backBtn.style.visibility=cur===0?'hidden':'visible';
+  const s=STEPS[cur];
+  nextBtn.textContent=s.cta||(cur===STEPS.length-2?'اعرض النتيجة':'التالي');
+  nextBtn.disabled=!s.ok();
+  hint.textContent=nextBtn.disabled?(cur>=1&&cur<=3?'اختر درجة واحدة في كل صف':cur===4?'اكتب إجابة قصيرة في الموقفين':cur===5?'اختر إجابة واحدة على الأقل في السؤالين':cur===6?'أجب عن العبارات الخمس':'') : '';
+}
+function go(i,back){
+  if(leaving)return;
+  leaving=true;
+  const old=stage.querySelector('.screen');
+  const draw=()=>{
+    stage.innerHTML='';
+    const scr=STEPS[i].build();
+    scr.classList.add('screen');
+    stage.appendChild(scr);
+    scr.scrollTop=0;
+    cur=i;updateChrome();save();
+    if(STEPS[i].id==='result')requestAnimationFrame(()=>animateResult());
+    leaving=false;
+  };
+  if(old&&!back){old.classList.add('leaving');setTimeout(()=>{old.remove();draw();},180);}
+  else draw();
+}
+nextBtn.addEventListener('click',()=>{if(!STEPS[cur].ok())return;buzz(8);go(cur>=STEPS.length-1?0:cur+1);});
+backBtn.addEventListener('click',()=>{if(cur>0)go(cur-1,true);});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&nextBtn.disabled===false&&document.activeElement.tagName!=='TEXTAREA'){nextBtn.click();}});
+
+/* ============ screens ============ */
+function introScreen(){
+  const s=el('div');
+  s.innerHTML=`
+   <div class="card hero">
+     <div class="eyebrow">TRAINING NEEDS ASSESSMENT · ${ar(2026)}</div>
+     <h1>أين تقف اليوم من <span class="grad">أدوات الذكاء الاصطناعي</span>؟</h1>
+     <p class="lead">أهلًا بك! رحلة قصيرة من تسع خطوات تقيس جاهزيتك الحقيقية لأدوات الذكاء الاصطناعي في التحليل والاستشارات. لا توجد إجابات صحيحة أو خاطئة، ولا نطلب أي تفاصيل عن جهة عملك؛ فقط وصف صادق لوضعك اليوم. خُذ وقتك، وفي النهاية ستجد بطاقة جاهزيتك وأولوياتك.</p>
+     <div class="pills">
+       <span class="pill">${ar(9)} مهارات</span><span class="pill">${ar(2)} موقفان تطبيقيان</span>
+       <span class="pill">${ar(5)} عبارات صح / خطأ</span><span class="pill">نتيجة فورية</span>
+     </div>
+     <div class="meta-row">
+       <div class="meta"><b>${ar(4)} دقائق</b><span>الوقت المتوقع</span></div>
+       <div class="meta"><b>بلا أسماء عملاء</b><span>لا تفاصيل خاصة بجهة عملك</span></div>
+     </div>
+     <div class="byline">التكليف الأول: أداة تحديد الاحتياجات التدريبية<br><span style="font-size:11.5px">مادة إعداد وتأهيل المدربين (TOT) — الجزء الأول</span><br><span style="font-size:11.5px">أستاذ المادة: د. خالد خضر  ·  مقدمة من: م. مونيكا ريمون</span></div>
+   </div>
+   <div class="card">
+     <h3>كيف تعمل الرحلة؟</h3>
+     <p>تنتقل بين سبع خطوات قصيرة. كل إجابة تُحفظ تلقائيًا على جهازك، ويمكنك الرجوع للخطوة السابقة في أي وقت. لا توجد إجابة صحيحة في أقسام التقييم؛ المطلوب وصف دقيق لوضعك الحالي.</p>
+   </div>`;
+  return s;
+}
+
+function skillsScreen(a,b){
+  const s=el('div');
+  const wrap=el('div','card');
+  wrap.innerHTML=`<div class="eyebrow">مصفوفة المهارات</div>
+    <h2>قيّم كل مهارة على ثلاثة مقاييس</h2>
+    <p>اضغط درجة واحدة في كل صف. لا توجد إجابة صحيحة؛ المطلوب وصف دقيق لوضعك اليوم.</p>
+    <div class="scalelegend"><span><b>الحالي</b> ١ ضعيف · ٥ متقن</span><span><b>المطلوب</b> ١ غير مطلوب · ٥ مطلوب بشدة</span><span><b>الثقة</b> ١ لا أثق · ٥ أثق تمامًا</span></div>`;
+  SKILLS.slice(a,b).forEach((sk,i)=>{
+    const row=el('div','skill'); row.dataset.id=sk.id;
+    row.innerHTML=`<div class="name"><span class="idx">${ar(a+i+1)}</span><span>${esc(sk.full)}</span></div>`;
+    [['cur','الحالي','',''],['req','المطلوب','',''],['conf','الثقة','','conf']].forEach(([k,lab,sub,extra])=>{
+      const sc=el('div','scale');
+      sc.innerHTML=`<div class="lab">${lab}</div>`;
+      const dots=el('div','dots');
+      for(let v=1;v<=5;v++){
+        const btn=el('button','dot'+(' '+extra),ar(v));
+        btn.type='button'; btn.setAttribute('aria-label',lab+' '+ar(v));
+        btn.dataset.k=k; btn.dataset.v=v;
+        if(state.skills[sk.id][k]===v)btn.classList.add('on');
+        btn.addEventListener('click',()=>{
+          state.skills[sk.id][k]=v;
+          dots.querySelectorAll('.dot').forEach(d=>d.classList.toggle('on',+d.dataset.v===v));
+          pop(btn); buzz(6); save();
+          row.classList.toggle('done',state.skills[sk.id].cur&&state.skills[sk.id].req&&state.skills[sk.id].conf);
+          updateChrome();
+        });
+        dots.appendChild(btn);
+      }
+      sc.appendChild(dots); row.appendChild(sc);
+    });
+    wrap.appendChild(row);
+    if(i<2)wrap.appendChild(el('div','','')).style.height='10px';
+  });
+  s.appendChild(wrap);
+  return s;
+}
+
+function scenScreen(){
+  const s=el('div');
+  const c=el('div','card');
+  c.innerHTML=`<div class="eyebrow">موقفان تطبيقيان</div>
+    <h2>كيف تتصرف عمليًا؟</h2>
+    <p>إجابتك المكتوبة أهم من اختيار من قائمة. اكتب خطواتك كما ستفعلها فعلًا، ولو بجُمل قصيرة.</p>`;
+  SCEN.forEach((sc,i)=>{
+    const q=el('div','q');
+    q.innerHTML=`<div class="qhead"><div class="qnum">${ar(i+1)}</div>
+      <div><div class="qtxt">${esc(sc.t)}<div class="qhint">${esc(sc.q)}</div></div></div></div>`;
+    const ta=el('textarea','ta');
+    ta.placeholder='اكتب خطواتك هنا…'; ta.value=state.scen[i]; ta.rows=4;
+    const cnt=el('div','count','<span></span>');
+    const upd=()=>{cnt.firstChild.textContent=ar(ta.value.trim().length)+' حرفًا';};
+    ta.addEventListener('input',()=>{state.scen[i]=ta.value;upd();save();updateChrome();});
+    upd(); q.appendChild(ta); q.appendChild(cnt); c.appendChild(q);
+  });
+  s.appendChild(c); return s;
+}
+
+function fearsScreen(){
+  const s=el('div');
+  const c=el('div','card');
+  c.innerHTML=`<div class="eyebrow">المخاوف والعوائق</div>
+    <h2>ما الذي يقف بينك وبين الاستخدام؟</h2>
+    <p>يمكنك اختيار أكثر من إجابة. صراحة إجابتك تحدد ما يحتاجه البرنامج فعلًا.</p>`;
+  const mk=(title,items,key,exclusive)=>{
+    const q=el('div','q');
+    q.innerHTML=`<div class="qhead"><div class="qnum">${ar(key==='fears'?1:2)}</div><div class="qtxt">${title}<div class="qhint">اختيار متعدد</div></div></div>`;
+    const chips=el('div','chips');
+    items.forEach(t=>{
+      const b=el('button','chipbtn');
+      b.type='button';
+      b.innerHTML=`<span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.5"/></svg></span><span>${esc(t)}</span>`;
+      if(state[key].includes(t))b.classList.add('on');
+      b.addEventListener('click',()=>{
+        const i=state[key].indexOf(t);
+        if(i>-1){state[key].splice(i,1);b.classList.remove('on');}
+        else{
+          if(exclusive&&t===exclusive){state[key]=[];chips.querySelectorAll('.chipbtn').forEach(x=>x.classList.remove('on'));}
+          else if(exclusive){const j=state[key].indexOf(exclusive);if(j>-1){state[key].splice(j,1);const ex=[...chips.querySelectorAll('.chipbtn')].find(x=>x.textContent.trim()===exclusive);if(ex)ex.classList.remove('on');}}
+          state[key].push(t);b.classList.add('on');
+        }
+        pop(b); buzz(6); save(); updateChrome();
+      });
+      chips.appendChild(b);
+    });
+    q.appendChild(chips); c.appendChild(q);
+  };
+  mk('ما الذي يقلقك عند استخدام أدوات الذكاء الاصطناعي في عملك؟',FEARS,'fears','لا شيء يقلقني');
+  mk('ما أبرز عائق يمنعك من استخدامها الآن؟',OBST,'obst',null);
+  s.appendChild(c); return s;
+}
+
+function tfScreen(){
+  const s=el('div');
+  const c=el('div','card');
+  c.innerHTML=`<div class="eyebrow">اختبار سريع</div>
+    <h2>صح أم خطأ؟</h2>
+    <p>حدسك الأول يكفي الآن. تُناقش الإجابات في الجلسة الأولى من البرنامج.</p>`;
+  TF.forEach((t,i)=>{
+    const row=el('div','tf');
+    row.innerHTML=`<div class="qnum">${ar(i+1)}</div><div class="stmt">${esc(t.q)}</div>`;
+    const opts=el('div','opts');
+    [['صحيح',true],['خطأ',false]].forEach(([lab,val])=>{
+      const b=el('button','tfbtn',lab); b.type='button';
+      if(state.tf[i]===val)b.classList.add('on');
+      b.addEventListener('click',()=>{
+        state.tf[i]=val; opts.querySelectorAll('.tfbtn').forEach(x=>x.classList.remove('on'));
+        b.classList.add('on'); pop(b); buzz(6); save(); updateChrome();
+      });
+      opts.appendChild(b);
+    });
+    row.appendChild(opts);
+    const wrap=el('div'); wrap.style.marginTop='10px'; wrap.appendChild(row);
+    c.appendChild(wrap);
+  });
+  s.appendChild(c); return s;
+}
+
+function openScreen(){
+  const s=el('div');
+  const c=el('div','card');
+  c.innerHTML=`<div class="eyebrow">سؤال مفتوح</div>
+    <h2>ما الذي لم نسأل عنه؟</h2>
+    <p>اكتب المهارة أو الموضوع الذي تريد أن يغطيه البرنامج، ومثالًا واحدًا من عملك يوضحه. هذه الخطوة اختيارية.</p>`;
+  const ta=el('textarea','ta'); ta.rows=5; ta.placeholder='مثال: أريد تدريبًا على…'; ta.value=state.open;
+  ta.addEventListener('input',()=>{state.open=ta.value;save();});
+  c.appendChild(ta);
+  s.appendChild(c); return s;
+}
+
+/* ============ result ============ */
+function metrics(){
+  let sum=0,n=0,conf=0,gaps=[];
+  SKILLS.forEach(sk=>{
+    const v=state.skills[sk.id];
+    const req=v.req||1, c=v.cur||0;
+    sum+=Math.min(1,c/req); n++;
+    conf+=v.conf||0;
+    gaps.push({sk,gap:Math.max(0,req-c),cur:c,req:req});
+  });
+  gaps.sort((a,b)=>b.gap-a.gap);
+  let tfScore=0; TF.forEach((t,i)=>{if(state.tf[i]===t.a)tfScore++;});
+  return {readiness:Math.round(sum/n*100),confidence:Math.round(conf/n/5*100),gaps,tfScore};
+}
+
+function resultScreen(){
+  const m=metrics();
+  const s=el('div');
+  const top=m.gaps.filter(g=>g.gap>0).slice(0,3);
+  const band=m.readiness>=75?'جاهزية عالية':m.readiness>=50?'جاهزية متوسطة':'جاهزية تحتاج بناء';
+  const tone=m.readiness>=75?'var(--ok)':m.readiness>=50?'var(--warn)':'var(--bad)';
+  const c=el('div','card');
+  c.innerHTML=`
+    <div class="eyebrow">بطاقة الجاهزية · نتيجة فورية</div>
+    <p class="lead">شكرًا لوقتك! وصلت إلى آخر الرحلة، ونتيجتك ظهرت لك على هذا الجهاز فقط، ولا تُحفَظ ولا تُرسَل إلى أي مكان. إن أردت أن يراها المدرب، استخدم زر الإرسال في الأسفل، وأي ملاحظة على الأسئلة نفسها مرحّب بها.</p>
+    <div class="result-hero">
+      <div class="ring">
+        <svg width="132" height="132" viewBox="0 0 132 132">
+          <circle cx="66" cy="66" r="56" stroke="rgba(255,255,255,.09)" stroke-width="11" fill="none"/>
+          <circle id="ringArc" cx="66" cy="66" r="56" stroke="${tone}" stroke-width="11" fill="none"
+            stroke-linecap="round" stroke-dasharray="351.8" stroke-dashoffset="351.8"
+            style="filter:drop-shadow(0 0 10px ${tone}66)"/>
+        </svg>
+        <div class="val"><div><b id="ringVal">${ar(0)}٪</b><span>${band}</span></div></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span>ثقتك بالاستخدام الآمن</span><b style="color:var(--cyan)">${ar(m.confidence)}٪</b></div>
+        <div class="kpi"><span>اختبار صح / خطأ</span><b style="color:var(--gold)">${ar(m.tfScore)} / ${ar(5)}</b></div>
+        <div class="kpi"><span>أكبر فجوة</span><b style="color:var(--warn);font-size:14px">${esc(top[0]?top[0].sk.short:'لا توجد فجوة')}</b></div>
+      </div>
+    </div>`;
+  s.appendChild(c);
+
+  const rc=el('div','card');
+  rc.innerHTML=`<h3>خريطة الفجوات: ما بين مستواك الحالي والمطلوب</h3>
+    <div class="radar-wrap"><canvas id="radar" width="760" height="560"></canvas></div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>مستواك الحالي</span><span><i style="background:var(--steel)"></i>المستوى المطلوب</span></div>`;
+  s.appendChild(rc);
+
+  const gc=el('div','card');
+  let html='<h3>أولويات التدريب المقترحة</h3>';
+  if(top.length){
+    top.forEach((g,i)=>{
+      html+=`<div class="gap"><div class="qnum">${ar(i+1)}</div><div class="n">${esc(g.sk.full)}</div>
+        <div class="gapbar"><i style="width:${Math.round(g.gap/5*100)}%"></i></div>
+        <div class="d">−${ar(g.gap)}</div></div>`;
+    });
+  }else{html+='<p>لا توجد فجوة بين مستواك والمستوى المطلوب في المهارات التسع. المناسب لك تدريب متقدم ومراجعة حالات.</p>';}
+  gc.innerHTML=html;
+  s.appendChild(gc);
+
+  const nc=el('div','card');
+  const waText=['نتيجة استبيان الجاهزية لأدوات الذكاء الاصطناعي',
+    'ثقتك بالاستخدام الآمن: '+ar(m.confidence)+'٪',
+    'اختبار صح/خطأ: '+ar(m.tfScore)+' من '+ar(5),
+    top[0]?'أكبر فجوة: '+top[0].sk.short:'',
+    top.length?'أولويات التدريب: '+top.map(g=>g.sk.short).join('، '):'',
+    state.fears.length?'المخاوف: '+state.fears.join('، '):'',
+    state.obst.length?'العوائق: '+state.obst.join('، '):''
+  ].filter(Boolean).join('\n');
+  const waHref='https://wa.me/201030610715?text='+encodeURIComponent(waText);
+  const fearLine=state.fears.length?`أبرز ما ذكرته من مخاوف: ${state.fears.filter(f=>f!=='لا شيء يقلقني').map(esc).join('، ')||'لا شيء يقلقك'}.`:'';
+  const obstLine=state.obst.length?`وأهم عائق لديك الآن: ${state.obst.map(esc).join('، ')}.`:'';
+  nc.innerHTML=`<h3>ملخص البرنامج المقترح</h3>
+    <p class="note">جاهزيتك العامة ${ar(m.readiness)}٪، وثقتك بالاستخدام الآمن ${ar(m.confidence)}٪. ${top.length?`يبدأ البرنامج بأقرب فجوة عملية: ${esc(top[0].sk.short)}، ثم ${esc(top[1]?top[1].sk.short:'المراجعة والتحقق')}.`:'البرنامج المناسب لك متقدم.'} ${fearLine} ${obstLine}</p>
+    <a class="btn wide" id="wa" href="${waHref}" target="_blank" rel="noopener"
+       style="display:flex;align-items:center;justify-content:center;margin:14px 0 4px;text-decoration:none">ابعت نتيجتك لم. مونيكا</a>
+    <p class="note" style="margin:0 0 10px;font-size:12px;opacity:.75">الزر يفتح واتساب برسالة فيها ملخص نتيجتك، وترسلها أنت بنفسك.</p>
+    <div class="grid2" style="margin-top:12px">
+      <button class="btn wide" id="dl" type="button">تنزيل إجاباتي (ملف)</button>
+      <button class="btn wide" id="pr" type="button">طباعة / حفظ PDF</button>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <button class="btn wide ghost" id="again" type="button">إعادة الرحلة</button>
+      <button class="btn wide ghost" id="edit" type="button">مراجعة إجاباتي</button>
+    </div>`;
+  s.appendChild(nc);
+
+  setTimeout(()=>{
+    $('#dl').onclick=downloadAnswers; $('#pr').onclick=()=>window.print();
+    $('#again').onclick=()=>{SKILLS.forEach(sk=>state.skills[sk.id]={cur:0,req:0,conf:0});state.scen=['',''];state.fears=[];state.obst=[];state.tf={};state.open='';save();go(0);};
+    $('#edit').onclick=()=>go(1);
+    drawRadar(m);
+  },30);
+  return s;
+}
+
+function drawRadar(m){
+  const cv=$('#radar'); if(!cv)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=cv.clientWidth;
+  if(!W){requestAnimationFrame(()=>drawRadar(m));return;}
+  const H=Math.round(Math.min(W*0.86,400));
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cx=W/2, cy=H/2-6, R=Math.min(W,H)/2-64;
+  const n=SKILLS.length, start=-Math.PI/2;
+  ctx.clearRect(0,0,W,H);
+  for(let ring=1;ring<=4;ring++){
+    ctx.beginPath();
+    for(let i=0;i<=n;i++){const a=start+i*2*Math.PI/n,r=R*ring/4;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.strokeStyle='rgba(140,175,210,'+(ring===4?0.22:0.1)+')'; ctx.lineWidth=1; ctx.stroke();
+  }
+  for(let i=0;i<n;i++){
+    const a=start+i*2*Math.PI/n;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+    ctx.strokeStyle='rgba(140,175,210,.12)';ctx.stroke();
+  }
+  const poly=(vals,stroke,fill)=>{
+    ctx.beginPath();
+    vals.forEach((v,i)=>{const a=start+i*2*Math.PI/n,r=R*(v/5);const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2.2;ctx.stroke();}
+  };
+  const req=SKILLS.map(s=>state.skills[s.id].req||0), cur=SKILLS.map(s=>state.skills[s.id].cur||0);
+  poly(req,'rgba(127,176,216,.95)','rgba(127,176,216,.08)');
+  poly(cur,'rgba(227,180,95,.95)','rgba(227,180,95,.18)');
+  ctx.font='600 '+(W<460?11:12.5)+'px '+getComputedStyle(document.body).fontFamily;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  SKILLS.forEach((s,i)=>{
+    const a=start+i*2*Math.PI/n, x=cx+Math.cos(a)*(R+24), y=cy+Math.sin(a)*(R+22);
+    ctx.fillStyle='#A9BCCF'; ctx.fillText(s.tiny||s.short,x,y);
+  });
+  cur.forEach((v,i)=>{const a=start+i*2*Math.PI/n,r=R*(v/5);const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fillStyle='#F6D79A';ctx.fill();});
+}
+
+let radarTimer;
+window.addEventListener('resize',()=>{clearTimeout(radarTimer);radarTimer=setTimeout(()=>{const cv=$('#radar');if(cv)drawRadar(metrics());},180);});
+function animateResult(){
+  const m=metrics(); const arc=$('#ringArc'), val=$('#ringVal');
+  if(!arc)return;
+  const C=351.8, target=C-(C*m.readiness/100);
+  const still=document.documentElement.classList.contains('static');
+  if(still){arc.style.strokeDashoffset=target;val.textContent=ar(m.readiness)+'٪';}
+  else{arc.style.transition='stroke-dashoffset 1.15s cubic-bezier(.2,.8,.2,1)';
+  requestAnimationFrame(()=>{arc.style.strokeDashoffset=target;});}
+  let v=0; const t0=performance.now();
+  const tick=t=>{const k=Math.min(1,(t-t0)/1100);v=Math.round(m.readiness*(1-Math.pow(1-k,3)));val.textContent=ar(v)+'٪';if(k<1)requestAnimationFrame(tick);};
+  if(!still)requestAnimationFrame(tick);
+  const cv=$('#radar'); if(cv){cv.style.opacity=0;cv.style.transform='scale(.94)';cv.style.transition='opacity .6s .15s,transform .6s .15s';setTimeout(()=>{cv.style.opacity=1;cv.style.transform='none';drawRadar(m);},40);}
+}
+
+function downloadAnswers(){
+  const m=metrics();
+  const data={البرنامج:'استبيان تحديد الاحتياجات التدريبية',التاريخ:new Date().toISOString(),
+    الجاهزية:ar(m.readiness)+'٪',الثقة:ar(m.confidence)+'٪',
+    المهارات:SKILLS.map(s=>({المهارة:s.full,...state.skills[s.id]})),
+    المواقف:SCEN.map((s,i)=>({الموقف:s.t,الإجابة:state.scen[i]})),
+    المخاوف:state.fears,العوائق:state.obst,
+    اختبار_صح_خطأ:TF.map((t,i)=>({العبارة:t.q,إجابتي:state.tf[i]===true?'صحيح':state.tf[i]===false?'خطأ':'—',الصحيح:t.a?'صحيح':'خطأ'})),
+    السؤال_المفتوح:state.open,النتيجة:ar(m.tfScore)+' من '+ar(5)};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='إجابات-استبيان-الجاهزية.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ============ background circuit ============ */
+(function bg(){
+  const cv=$('#bg'), ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){const d=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);seed();}
+  function seed(){
+    pts=[];const n=Math.round(W*H/26000);
+    for(let i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.14,vy:(Math.random()-.5)*.14,r:Math.random()*1.6+.5});
+  }
+  let raf;
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for(const p of pts){
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle='rgba(150,190,225,.5)';ctx.fill();
+    }
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+      if(d2<15000){const o=(1-d2/15000)*.22;ctx.strokeStyle='rgba(120,175,215,'+o+')';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  size(); window.addEventListener('resize',size);
+  if(!reduce)frame(); else {ctx.clearRect(0,0,W,H);}
+})();
+
+/* ============ boot ============ */
+(function boot(){
+  load();
+  if(location.search.includes('static'))document.documentElement.classList.add('static');
+  const q=new URLSearchParams(location.search).get('demo');
+  if(q){
+    SKILLS.forEach((s,i)=>{state.skills[s.id]={cur:(i%5)+1,req:Math.min(5,(i%5)+2),conf:((i+2)%5)+1};});
+    state.scen=['أبدأ بقراءة الملخص التنفيذي والفهرس، ثم أحدد القرار المطلوب من الاجتماع. أطلب من الأداة استخراج النقاط الرئيسية لكل قسم مع رقم الصفحة، ثم أراجع الأرقام والمصادر بنفسي قبل الصياغة.','أرجع إلى المصدر الأصلي لكل رقم، وأقارن الأرقام بين المصادر، وإذا لم أستطع التأكد أذكر الرقم كغير مؤكد أو أستبعده وأبلغ الزميل.'];
+    state.fears=['خطأ يظهر أمام العميل','ضعف الثقة في النتائج'];
+    state.obst=['ضيق الوقت','قلة التدريب العملي'];
+    state.tf={0:true,1:true,2:false,3:true,4:false};
+    state.open='التدريب على مراجعة مخرجات الأدوات وكشف الأرقام غير الدقيقة.';
+    const map={skills:1,scen:4,fears:5,tf:6,open:7,result:8};
+    cur=map[q]||8;
+    stage.innerHTML='';const scr=STEPS[cur].build();scr.classList.add('screen');stage.appendChild(scr);
+    updateChrome(); if(cur===8)requestAnimationFrame(()=>animateResult());
+    return;
+  }
+  go(0);
+})();
+</script>
+</body>
+</html>
