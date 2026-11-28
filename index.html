@@ -62,6 +62,10 @@ body::before{
 /* ---------- stage ---------- */
 .stage{position:relative; flex:1; min-height:0; display:flex}
 .stage::after{content:"";position:absolute;inset-inline:0;bottom:0;height:26px;background:linear-gradient(to top,rgba(6,12,20,.85),transparent);pointer-events:none;border-radius:0 0 14px 14px}
+.name-field{margin-top:16px;text-align:right}
+.name-field label{display:block;font-size:12.5px;color:var(--gold);margin-bottom:6px;font-weight:600}
+.name-field input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(140,175,210,.25);background:rgba(255,255,255,.04);color:#E4EDF6;font-family:inherit;font-size:15px;outline:none;box-sizing:border-box}
+.name-field input:focus{border-color:var(--gold)}
 .screen{
   position:absolute; inset:0; display:flex; flex-direction:column; gap:14px;
   overflow-y:auto; overscroll-behavior:contain; padding:2px 2px 6px;
@@ -266,7 +270,7 @@ const TF=[
  {q:'إذا لم تعرف الأداة الإجابة، فالأفضل أن تصوغها بأسلوب واثق بدل أن تقول إنها لا تعرف.',a:false,note:'الثقة في الصياغة ليست دليل صحة؛ الأفضل طلب محدد ثم تحقق.'}
 ];
 const KEY='ai-readiness-v1';
-const state={skills:{},scen:['',''],fears:[],obst:[],tf:{},open:''};
+const state={name:'',skills:{},scen:['',''],fears:[],obst:[],tf:{},open:''};
 SKILLS.forEach(s=>state.skills[s.id]={cur:0,req:0,conf:0});
 
 /* ============ helpers ============ */
@@ -282,7 +286,7 @@ function buzz(ms){if(navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}}
 
 /* ============ steps ============ */
 const STEPS=[
- {id:'intro',label:'تمهيد',build:introScreen,ok:()=>true,cta:'ابدأ الرحلة'},
+ {id:'intro',label:'تمهيد',build:introScreen,ok:()=>state.name.trim().length>=2,cta:'ابدأ الرحلة'},
  {id:'skills1',label:'المهارات ١ / ٣',build:()=>skillsScreen(0,3),ok:()=>skillsOk(0,3)},
  {id:'skills2',label:'المهارات ٢ / ٣',build:()=>skillsScreen(3,6),ok:()=>skillsOk(3,6)},
  {id:'skills3',label:'المهارات ٣ / ٣',build:()=>skillsScreen(6,9),ok:()=>skillsOk(6,9)},
@@ -305,7 +309,7 @@ function updateChrome(){
   const s=STEPS[cur];
   nextBtn.textContent=s.cta||(cur===STEPS.length-2?'اعرض النتيجة':'التالي');
   nextBtn.disabled=!s.ok();
-  hint.textContent=nextBtn.disabled?(cur>=1&&cur<=3?'اختر درجة واحدة في كل صف':cur===4?'اكتب إجابة قصيرة في الموقفين':cur===5?'اختر إجابة واحدة على الأقل في السؤالين':cur===6?'أجب عن العبارات الخمس':'') : '';
+  hint.textContent=nextBtn.disabled?(cur===0?'اكتب اسمك أولًا':cur>=1&&cur<=3?'اختر درجة واحدة في كل صف':cur===4?'اكتب إجابة قصيرة في الموقفين':cur===5?'اختر إجابة واحدة على الأقل في السؤالين':cur===6?'أجب عن العبارات الخمس':'') : '';
 }
 function go(i,back){
   if(leaving)return;
@@ -344,12 +348,18 @@ function introScreen(){
        <div class="meta"><b>${ar(4)} دقائق</b><span>الوقت المتوقع</span></div>
        <div class="meta"><b>بلا أسماء عملاء</b><span>لا تفاصيل خاصة بجهة عملك</span></div>
      </div>
+     <div class="name-field">
+       <label for="nm">اسمك (مطلوب قبل البدء)</label>
+       <input id="nm" type="text" autocomplete="name" placeholder="اكتب اسمك هنا" value="${esc(state.name)}">
+     </div>
      <div class="byline">التكليف الأول: أداة تحديد الاحتياجات التدريبية<br><span style="font-size:11.5px">مادة إعداد وتأهيل المدربين (TOT) — الجزء الأول</span><br><span style="font-size:11.5px">أستاذ المادة: د. خالد خضر  ·  مقدمة من: م. مونيكا ريمون</span></div>
    </div>
    <div class="card">
      <h3>كيف تعمل الرحلة؟</h3>
      <p>تنتقل بين سبع خطوات قصيرة. كل إجابة تُحفظ تلقائيًا على جهازك، ويمكنك الرجوع للخطوة السابقة في أي وقت. لا توجد إجابة صحيحة في أقسام التقييم؛ المطلوب وصف دقيق لوضعك الحالي.</p>
    </div>`;
+  const nm=s.querySelector('#nm');
+  nm.addEventListener('input',()=>{state.name=nm.value;save();updateChrome();});
   return s;
 }
 
@@ -544,7 +554,7 @@ function resultScreen(){
   s.appendChild(gc);
 
   const nc=el('div','card');
-  const waText=['نتيجة استبيان الجاهزية لأدوات الذكاء الاصطناعي',
+  const waText=['نتيجة استبيان الجاهزية لأدوات الذكاء الاصطناعي','الاسم: '+state.name,
     'ثقتك بالاستخدام الآمن: '+ar(m.confidence)+'٪',
     'اختبار صح/خطأ: '+ar(m.tfScore)+' من '+ar(5),
     top[0]?'أكبر فجوة: '+top[0].sk.short:'',
@@ -637,7 +647,7 @@ function animateResult(){
 
 function downloadAnswers(){
   const m=metrics();
-  const data={البرنامج:'استبيان تحديد الاحتياجات التدريبية',التاريخ:new Date().toISOString(),
+  const data={البرنامج:'استبيان تحديد الاحتياجات التدريبية',التاريخ:new Date().toISOString(),الاسم:state.name,
     الجاهزية:ar(m.readiness)+'٪',الثقة:ar(m.confidence)+'٪',
     المهارات:SKILLS.map(s=>({المهارة:s.full,...state.skills[s.id]})),
     المواقف:SCEN.map((s,i)=>({الموقف:s.t,الإجابة:state.scen[i]})),
